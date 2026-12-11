@@ -28,7 +28,7 @@ public final class Workspace {
     public nonisolated static let shell = "shell"
     private static let styleFile = "style.luau"
     /// Messages one send may set off, which stops two mods ping-ponging.
-    private static let maxMessages = 1000
+    nonisolated static let maxMessages = 1000
 
     /// Every mod's tree. Reading this follows all of them: a view should
     /// read `drawing(of:)` instead.
@@ -557,6 +557,8 @@ public final class Workspace {
         cause = Cause(message: message, number: answered)
         ran?(cause, outcome.worked)
         for send in outcome.sends {
+            // An answer, or `ran`, may have stopped it.
+            guard jobs != nil else { return }
             let what = send.to.hasPrefix("app:") ? String(send.to.dropFirst("app:".count)) : nil
             if let what, answer?(what, send.message, Self.shell) == true { continue }
             problems[file] = Problem(file: file, message: "this app answers no \(send.to)")

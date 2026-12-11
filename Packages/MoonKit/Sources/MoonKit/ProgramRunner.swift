@@ -86,6 +86,10 @@ actor ProgramRunner {
         } catch {
             outcome.error = error.message
         }
+        if outcome.sends.count > Workspace.maxMessages {
+            outcome.sends = []
+            outcome.error = "too many messages at once"
+        }
         outcome.worked = ContinuousClock.now - start
         return outcome
     }

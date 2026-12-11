@@ -35,7 +35,8 @@ extension Workspace {
     /// main one, which a program you don't trust could otherwise hold up for
     /// as long as its limits allow. What it draws then arrives a moment after
     /// each message; `isAnswering` says one is still to come. It can send to
-    /// `app:` only, and draw no rows on demand.
+    /// `app:` only, and draw no rows on demand. `style` is the app's own, not
+    /// the program's, and still runs on the main thread.
     public convenience init(
         program source: String, style: String = "", dialect: Dialect? = nil, limits: Limits = Limits(),
         background: Bool = false

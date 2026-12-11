@@ -103,6 +103,40 @@ struct BackgroundTests {
         #expect(!workspace.isAnswering)
     }
 
+    @Test func anAnswerCanStopIt() async throws {
+        let workspace = started(counter)
+        var told = 0
+        workspace.answer = { _, _, _ in
+            told += 1
+            if told == 2 { workspace.stop() }
+            return true
+        }
+        workspace.send(.string("a"), to: Workspace.shell)
+        try await settle(workspace)
+        #expect(told == 2, "once from init, and the first of the two that `a` sends")
+    }
+
+    @Test func itSendsOnlySoMuchAtOnce() async throws {
+        let workspace = started("""
+            return mod {
+                init = function()
+                    local sends = {}
+                    for i = 1, 1001 do sends[i] = send "app:told" (i) end
+                    return {}, sends
+                end,
+                view = function() return ui.text "x" end,
+            }
+            """)
+        var told = 0
+        workspace.answer = { _, _, _ in
+            told += 1
+            return true
+        }
+        try await settle(workspace)
+        #expect(told == 0)
+        #expect(workspace.problem(of: Workspace.shell)?.message == "too many messages at once")
+    }
+
     @Test func itIsLetGoWhileItRuns() async throws {
         weak var gone: Workspace?
         do {
